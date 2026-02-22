@@ -1,0 +1,11 @@
+[server]
+host = "0.0.0.0"
+port = 9000
+ws_path = "/"
+
+[auth]
+no_auth = false
+token = "change-me"
+
+[proxy]
+url = "socks5://127.0.0.1:1080"

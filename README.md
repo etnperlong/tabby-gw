@@ -84,6 +84,21 @@ tabby-gw --token mysecrettoken \
          --proxy http://alice:secret@proxy.corp.local:3128
 ```
 
+### Docker Compose
+
+Repository root includes `docker-compose.yaml`.
+
+```sh
+# start with default pulled image
+docker compose up -d
+
+# switch image/tag
+TABBY_GW_IMAGE=etnperlong/tabby-gw:v1.2.3 docker compose up -d
+
+# switch scenario config
+TABBY_GW_CONFIG=/etc/tabby-gw/examples/06-proxy.toml docker compose up -d
+```
+
 ---
 
 ## Download prebuilt binaries (Release)
@@ -165,6 +180,15 @@ Equivalent environment variable:
 ```sh
 TABBY_GW_PROXY=socks5://127.0.0.1:1080
 ```
+
+Example scenario configs:
+
+- `examples/config/01-minimal.toml`
+- `examples/config/02-no-auth.toml`
+- `examples/config/03-token.toml`
+- `examples/config/04-tls.toml`
+- `examples/config/05-mtls.toml`
+- `examples/config/06-proxy.toml`
 
 ---
 

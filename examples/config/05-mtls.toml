@@ -1,0 +1,13 @@
+[server]
+host = "0.0.0.0"
+port = 9000
+ws_path = "/"
+
+[auth]
+no_auth = false
+token = "change-me"
+
+[tls]
+certificate = "/etc/tabby-gw/certs/server.crt"
+private_key = "/etc/tabby-gw/certs/server.key"
+ca = "/etc/tabby-gw/certs/ca.crt"

@@ -1,0 +1,34 @@
+name: tabby-gw
+
+services:
+  gateway:
+    image: ${TABBY_GW_IMAGE:-etnperlong/tabby-gw:latest}
+
+    # If you prefer local image build instead of pull, replace `image:` with:
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile.distroless
+    # NOTE: Dockerfile.distroless expects prebuilt binaries under docker-bin/
+    # (tabby-gw-amd64 and tabby-gw-arm64).
+
+    container_name: tabby-gw
+    restart: unless-stopped
+
+    ports:
+      - "${TABBY_GW_PORT:-9000}:${TABBY_GW_PORT:-9000}"
+
+    environment:
+      TABBY_GW_HOST: ${TABBY_GW_HOST:-0.0.0.0}
+      TABBY_GW_PORT: ${TABBY_GW_PORT:-9000}
+      TABBY_GW_WS_PATH: ${TABBY_GW_WS_PATH:-/}
+      TABBY_GW_NO_AUTH: ${TABBY_GW_NO_AUTH:-false}
+      TABBY_GW_TOKEN: ${TABBY_GW_TOKEN:-change-me}
+      TABBY_GW_TLS_CERT: ${TABBY_GW_TLS_CERT:-}
+      TABBY_GW_TLS_KEY: ${TABBY_GW_TLS_KEY:-}
+      TABBY_GW_TLS_CA: ${TABBY_GW_TLS_CA:-}
+      TABBY_GW_PROXY: ${TABBY_GW_PROXY:-}
+      TABBY_GW_CONFIG: ${TABBY_GW_CONFIG:-/etc/tabby-gw/examples/01-minimal.toml}
+
+    volumes:
+      - ./examples/config:/etc/tabby-gw/examples:ro
+      - ./certs:/etc/tabby-gw/certs:ro

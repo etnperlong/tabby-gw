@@ -1,0 +1,9 @@
+# syntax=docker/dockerfile:1.7
+FROM gcr.io/distroless/static-debian13:nonroot
+
+ARG TARGETARCH
+
+COPY --chown=65532:65532 docker-bin/tabby-gw-${TARGETARCH} /tabby-gw
+
+USER nonroot:nonroot
+ENTRYPOINT ["/tabby-gw"]

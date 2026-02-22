@@ -19,21 +19,33 @@ jobs:
           - name: linux-x86_64
             runs-on: ubuntu-24.04
             target: x86_64-unknown-linux-musl
+            docker_artifact_name: bin-linux-amd64
+            docker_binary_name: tabby-gw-amd64
           - name: linux-aarch64
             runs-on: ubuntu-24.04
             target: aarch64-unknown-linux-musl
+            docker_artifact_name: bin-linux-arm64
+            docker_binary_name: tabby-gw-arm64
           - name: macos-x86_64
             runs-on: macos-latest
             target: x86_64-apple-darwin
+            docker_artifact_name: ""
+            docker_binary_name: ""
           - name: macos-aarch64
             runs-on: macos-latest
             target: aarch64-apple-darwin
+            docker_artifact_name: ""
+            docker_binary_name: ""
           - name: windows-x86_64
             runs-on: windows-latest
             target: x86_64-pc-windows-msvc
+            docker_artifact_name: ""
+            docker_binary_name: ""
           - name: windows-aarch64
             runs-on: windows-latest
             target: aarch64-pc-windows-msvc
+            docker_artifact_name: ""
+            docker_binary_name: ""
 
     steps:
       - name: Checkout
@@ -46,6 +58,37 @@ jobs:
           target: ${{ matrix.target }}
           args: "--locked --release"
           strip: true
+
+      - name: Prepare Linux binary artifact for Docker workflow
+        if: ${{ matrix.docker_artifact_name != '' }}
+        shell: bash
+        run: |
+          mkdir -p docker-artifacts
+          cp "target/${{ matrix.target }}/release/tabby-gw" "docker-artifacts/${{ matrix.docker_binary_name }}"
+          chmod +x "docker-artifacts/${{ matrix.docker_binary_name }}"
+
+      - name: Upload Linux binary artifact for Docker workflow
+        if: ${{ matrix.docker_artifact_name != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.docker_artifact_name }}
+          path: docker-artifacts/${{ matrix.docker_binary_name }}
+          retention-days: 7
+
+      - name: Prepare release tag metadata artifact
+        if: ${{ matrix.target == 'x86_64-unknown-linux-musl' }}
+        shell: bash
+        run: |
+          mkdir -p docker-meta
+          printf '%s' "${GITHUB_REF_NAME}" > docker-meta/tag.txt
+
+      - name: Upload release tag metadata artifact
+        if: ${{ matrix.target == 'x86_64-unknown-linux-musl' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-tag
+          path: docker-meta/tag.txt
+          retention-days: 7
 
       - name: Upload to GitHub Release
         uses: houseabsolute/actions-rust-release@v0

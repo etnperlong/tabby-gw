@@ -215,3 +215,9 @@ cargo build --release
 ```
 
 Requires Rust stable (edition 2024).
+
+---
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE` for details.

@@ -86,6 +86,59 @@ tabby-gw --token mysecrettoken \
 
 ---
 
+## Download prebuilt binaries (Release)
+
+You can download ready-to-run executables from this repository's **Releases** page.
+
+Typical asset names are:
+
+- Linux x64: `tabby-gw-Linux-musl-x86_64.tar.gz`
+- Linux arm64: `tabby-gw-Linux-musl-arm64.tar.gz`
+- macOS x64: `tabby-gw-macOS-x86_64.tar.gz`
+- macOS arm64: `tabby-gw-macOS-arm64.tar.gz`
+- Windows x64: `tabby-gw-Windows-msvc-x86_64.zip`
+- Windows arm64: `tabby-gw-Windows-msvc-arm64.zip`
+
+### Linux / macOS
+
+```sh
+# 1) Download the matching .tar.gz asset from Releases
+# 2) Extract
+tar -xzf tabby-gw-<platform>.tar.gz
+
+# 3) Run
+./tabby-gw --help
+
+# Example start (trusted network only)
+./tabby-gw --no-auth
+```
+
+### Windows (PowerShell)
+
+```powershell
+# 1) Download the matching .zip asset from Releases
+# 2) Extract
+Expand-Archive .\tabby-gw-<platform>.zip -DestinationPath .\tabby-gw
+
+# 3) Run
+.\tabby-gw\tabby-gw.exe --help
+
+# Example start (trusted network only)
+.\tabby-gw\tabby-gw.exe --no-auth
+```
+
+If you run with authentication enabled, provide a token:
+
+```sh
+./tabby-gw --token mysecrettoken
+```
+
+```powershell
+.\tabby-gw\tabby-gw.exe --token mysecrettoken
+```
+
+---
+
 ## Config file format
 
 ```toml

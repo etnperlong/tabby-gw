@@ -95,7 +95,7 @@ async fn tls_server_accepts_wss_connection() {
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
-    let app = build_router("/".to_string(), AuthMode::NoAuth);
+    let app = build_router("/".to_string(), AuthMode::NoAuth, None);
 
     tokio::spawn(async move {
         axum_server::from_tcp_rustls(listener.into_std().unwrap(), rustls_cfg)
@@ -138,7 +138,7 @@ async fn mtls_rejects_client_without_cert() {
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
-    let app = build_router("/".to_string(), AuthMode::NoAuth);
+    let app = build_router("/".to_string(), AuthMode::NoAuth, None);
 
     tokio::spawn(async move {
         axum_server::from_tcp_rustls(listener.into_std().unwrap(), rustls_cfg)
@@ -190,6 +190,7 @@ fn tls_cfg(
             private_key,
             ca,
         },
+        proxy: None,
     }
 }
 
@@ -216,5 +217,6 @@ fn full_cfg(
             private_key,
             ca,
         },
+        proxy: None,
     }
 }

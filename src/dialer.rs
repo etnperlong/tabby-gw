@@ -9,6 +9,8 @@ use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 
+use crate::proxy::{ProxyConfig, connect_via_proxy};
+
 /// Errors that can occur when dialling a target.
 #[derive(Debug)]
 pub enum DialError {
@@ -48,7 +50,12 @@ pub async fn connect_target(
     host: &str,
     port: u16,
     timeout_ms: u64,
+    proxy: Option<&ProxyConfig>,
 ) -> Result<TcpStream, DialError> {
+    if let Some(proxy_cfg) = proxy {
+        return connect_via_proxy(proxy_cfg, host, port, timeout_ms).await;
+    }
+
     // Resolve synchronously on the calling thread (acceptable for v1; the
     // lookup is fast for IPs and single-name hosts).
     let addr_str = format!("{host}:{port}");

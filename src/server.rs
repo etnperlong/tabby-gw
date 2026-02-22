@@ -12,6 +12,7 @@ use tracing::info;
 
 use crate::auth::AuthMode;
 use crate::config::RuntimeConfig;
+use crate::proxy::ProxyConfig;
 use crate::session::handle_ws_session;
 use crate::tls::build_rustls_config;
 
@@ -25,6 +26,7 @@ pub async fn run_server(cfg: RuntimeConfig) -> anyhow::Result<()> {
 
     let auth_mode = build_auth_mode(&cfg)?;
     let ws_path = cfg.server.ws_path.clone();
+    let proxy = cfg.proxy.map(Arc::new);
 
     // Log startup info (but never log the token value)
     if cfg.auth.no_auth {
@@ -35,7 +37,7 @@ pub async fn run_server(cfg: RuntimeConfig) -> anyhow::Result<()> {
     }
     info!(%addr, ws_path, "starting gateway");
 
-    let app = build_router(ws_path, auth_mode);
+    let app = build_router(ws_path, auth_mode, proxy);
     let tls_cfg = build_rustls_config(&cfg.tls).await?;
 
     match tls_cfg {
@@ -57,16 +59,21 @@ pub async fn run_server(cfg: RuntimeConfig) -> anyhow::Result<()> {
 }
 
 /// Build the axum router for the given WS path and auth mode.
-pub fn build_router(ws_path: String, auth_mode: AuthMode) -> Router {
+pub fn build_router(
+    ws_path: String,
+    auth_mode: AuthMode,
+    proxy: Option<Arc<ProxyConfig>>,
+) -> Router {
     let auth = Arc::new(auth_mode);
 
     Router::new().route(
         &ws_path,
         get(move |ws: WebSocketUpgrade| {
             let auth = Arc::clone(&auth);
+            let proxy = proxy.clone();
             async move {
                 ws.on_upgrade(move |socket| async move {
-                    handle_ws_session(socket, (*auth).clone(), 5000).await;
+                    handle_ws_session(socket, (*auth).clone(), 5000, proxy).await;
                 })
                 .into_response()
             }

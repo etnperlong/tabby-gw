@@ -41,6 +41,7 @@ async fn spawn_gateway(port: u16, no_auth: bool, token: Option<&str>) -> String 
             private_key: None,
             ca: None,
         },
+        proxy: None,
     };
 
     tokio::spawn(async move {

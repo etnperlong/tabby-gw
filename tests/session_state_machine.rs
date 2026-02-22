@@ -72,7 +72,7 @@ async fn spawn_session_server(auth: AuthMode) -> String {
             let auth = auth.clone();
             async move {
                 ws.on_upgrade(move |socket| async move {
-                    handle_ws_session(socket, auth, 2000).await;
+                    handle_ws_session(socket, auth, 2000, None).await;
                 })
                 .into_response()
             }

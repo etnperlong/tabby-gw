@@ -18,6 +18,8 @@ TCP targets (SSH, etc.).  Compatible with the Python reference gateway's
 - **Arbitrary `host:port`** — no whitelist; the client controls the target.
 - **Full TLS** — server-side TLS via rustls; optional mutual TLS (client
   certificate verification) when a CA cert is configured.
+- **Global outbound proxy** — route all target TCP dials through `socks5://`
+  or `http://` proxy URLs, with optional `user:pass` authentication.
 - **Configurable WebSocket path** — defaults to `/`, can be any path.
 
 ---
@@ -68,6 +70,20 @@ tabby-gw --token mysecrettoken \
          --tls-ca   /etc/tabby-gw/ca.crt
 ```
 
+### Route outbound traffic via SOCKS5 proxy
+
+```sh
+# all target host:port dials go through proxy 127.0.0.1:1080
+tabby-gw --no-auth --proxy socks5://127.0.0.1:1080
+```
+
+### Route outbound traffic via HTTP CONNECT proxy (with auth)
+
+```sh
+tabby-gw --token mysecrettoken \
+         --proxy http://alice:secret@proxy.corp.local:3128
+```
+
 ---
 
 ## Config file format
@@ -86,6 +102,15 @@ token    = "changeme"   # required when no_auth = false
 certificate = "/etc/tabby-gw/server.crt"   # optional
 private_key = "/etc/tabby-gw/server.key"   # optional
 ca          = "/etc/tabby-gw/ca.crt"       # optional; enables mTLS
+
+[proxy]
+url = "socks5://127.0.0.1:1080"            # optional; also supports http://
+```
+
+Equivalent environment variable:
+
+```sh
+TABBY_GW_PROXY=socks5://127.0.0.1:1080
 ```
 
 ---

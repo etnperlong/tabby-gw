@@ -11,6 +11,7 @@
 
 use axum::extract::ws::{Message, WebSocket};
 use futures_util::{SinkExt, StreamExt};
+use std::sync::Arc;
 use tracing::{debug, warn};
 
 use crate::auth::{AuthMode, verify};
@@ -20,6 +21,7 @@ use crate::protocol::{
     ERR_EXPECTED_CONNECT, ERR_EXPECTED_HELLO, ERR_INCORRECT_AUTH_TOKEN, ErrorMessage, ReadyMessage,
     ServerHello,
 };
+use crate::proxy::ProxyConfig;
 use crate::relay::relay_bidirectional;
 
 /// Drive a single WebSocket connection through the full Tabby control handshake
@@ -30,7 +32,12 @@ use crate::relay::relay_bidirectional;
 ///
 /// Errors during the control phase are sent as protocol-level `error` messages
 /// and the socket is then closed. Errors during relay are silently dropped.
-pub async fn handle_ws_session(mut ws: WebSocket, auth: AuthMode, dial_timeout_ms: u64) {
+pub async fn handle_ws_session(
+    mut ws: WebSocket,
+    auth: AuthMode,
+    dial_timeout_ms: u64,
+    proxy: Option<Arc<ProxyConfig>>,
+) {
     let auth_required = !matches!(auth, AuthMode::NoAuth);
 
     // ── Step 1: send ServerHello ─────────────────────────────────────────────
@@ -117,7 +124,14 @@ pub async fn handle_ws_session(mut ws: WebSocket, auth: AuthMode, dial_timeout_m
     );
 
     // ── Step 6: dial TCP target ──────────────────────────────────────────────
-    let tcp = match connect_target(&connect_req.host, connect_req.port, dial_timeout_ms).await {
+    let tcp = match connect_target(
+        &connect_req.host,
+        connect_req.port,
+        dial_timeout_ms,
+        proxy.as_deref(),
+    )
+    .await
+    {
         Ok(stream) => stream,
         Err(e) => {
             warn!("dial failed: {e}");

@@ -3,6 +3,8 @@ use clap::Parser;
 use serde::Deserialize;
 use std::path::PathBuf;
 
+use crate::proxy::ProxyConfig;
+
 /// CLI arguments (also reads from env via clap's `env` attribute)
 #[derive(Debug, Parser)]
 #[command(name = "tabby-gw", about = "Tabby WebSocket↔TCP gateway")]
@@ -42,6 +44,10 @@ pub struct CliArgs {
     /// TLS CA certificate file for client cert verification (PEM)
     #[arg(long, env = "TABBY_GW_TLS_CA")]
     pub tls_ca: Option<PathBuf>,
+
+    /// Proxy server URL (e.g. socks5://host:port or http://user:pass@host:port)
+    #[arg(long, env = "TABBY_GW_PROXY")]
+    pub proxy: Option<String>,
 }
 
 // ---------------------------------------------------------------------------
@@ -69,6 +75,11 @@ struct FileTlsConfig {
 }
 
 #[derive(Debug, Default, Deserialize)]
+struct FileProxyConfig {
+    url: Option<String>,
+}
+
+#[derive(Debug, Default, Deserialize)]
 struct FileConfig {
     #[serde(default)]
     server: FileServerConfig,
@@ -76,6 +87,8 @@ struct FileConfig {
     auth: FileAuthConfig,
     #[serde(default)]
     tls: FileTlsConfig,
+    #[serde(default)]
+    proxy: FileProxyConfig,
 }
 
 fn load_file_config(path: &PathBuf) -> Result<FileConfig> {
@@ -114,6 +127,7 @@ pub struct RuntimeConfig {
     pub server: ServerConfig,
     pub auth: AuthConfig,
     pub tls: TlsConfig,
+    pub proxy: Option<ProxyConfig>,
 }
 
 /// Normalise a ws_path so it always starts with `/`.
@@ -175,6 +189,11 @@ pub fn load_config(cli: CliArgs) -> Result<RuntimeConfig> {
         _ => {}
     }
 
+    let proxy_url = cli.proxy.or(file.proxy.url);
+    let proxy = proxy_url
+        .map(|url| crate::proxy::parse_proxy_url(&url))
+        .transpose()?;
+
     Ok(RuntimeConfig {
         server: ServerConfig {
             host,
@@ -187,5 +206,6 @@ pub fn load_config(cli: CliArgs) -> Result<RuntimeConfig> {
             private_key: tls_key,
             ca: tls_ca,
         },
+        proxy,
     })
 }

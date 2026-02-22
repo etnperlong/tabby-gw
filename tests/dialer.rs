@@ -14,7 +14,7 @@ async fn connect_success_returns_stream() {
         let _ = listener.accept().await;
     });
 
-    let stream = connect_target(&addr.ip().to_string(), addr.port(), 1000)
+    let stream = connect_target(&addr.ip().to_string(), addr.port(), 1000, None)
         .await
         .expect("connection should succeed");
 
@@ -28,7 +28,7 @@ async fn connect_to_closed_port_returns_error() {
     // Port 1 is typically closed; use a dedicated unreachable address to get
     // a refused-or-timeout error rather than depending on port 1 behaviour.
     // We use a timeout of 50 ms to keep tests fast.
-    let result = connect_target("127.0.0.1", 1, 50).await;
+    let result = connect_target("127.0.0.1", 1, 50, None).await;
     assert!(result.is_err(), "expected error connecting to closed port");
 }
 

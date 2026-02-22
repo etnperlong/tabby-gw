@@ -32,6 +32,7 @@ fn plain_config(host: &str, port: u16, ws_path: &str) -> RuntimeConfig {
             private_key: None,
             ca: None,
         },
+        proxy: None,
     }
 }
 

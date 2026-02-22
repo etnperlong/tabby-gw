@@ -1,0 +1,10 @@
+[server]
+host = "127.0.0.1"
+port = 9000
+ws_path = "/"
+
+[auth]
+no_auth = false
+token = "file_token"
+
+[tls]
